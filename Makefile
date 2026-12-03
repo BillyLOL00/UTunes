@@ -32,9 +32,10 @@ include $(DEVKITPRO)/wut/share/wut_rules
 # The block is deliberately placed after the include: wut_rules assigns its own
 # PORTLIBS, and this file is the authority on where our libraries live.
 #---------------------------------------------------------------------------------
-WUT_ROOT ?= $(DEVKITPRO)/wut
-PORTLIBS := $(DEVKITPRO)/portlibs/wiiu
-LIBDIRS  := $(PORTLIBS) $(WUT_ROOT)
+WUT_ROOT     ?= $(DEVKITPRO)/wut
+PORTLIBS     := $(DEVKITPRO)/portlibs/wiiu
+PPC_PORTLIBS := $(DEVKITPRO)/portlibs/ppc
+LIBDIRS      := $(PORTLIBS) $(PPC_PORTLIBS) $(WUT_ROOT)
 
 #---------------------------------------------------------------------------------
 # TARGET   is the name of the output (.wuhb / .rpx / .elf)
@@ -133,7 +134,7 @@ $(BUILD):
 ca-bundle:
 	@[ -d $(TOPDIR)/$(CONTENT) ] || mkdir -p $(TOPDIR)/$(CONTENT)
 	@echo "fetching CA bundle ..."
-	@curl -fsSL https://curl.se/ca/cacert.pem -o $(TOPDIR)/$(CONTENT)/ca-bundle.crt
+	@curl -fsSL https://curl.se -o $(TOPDIR)/$(CONTENT)/ca-bundle.crt
 
 #---------------------------------------------------------------------------------
 clean:
