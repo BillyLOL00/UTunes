@@ -71,8 +71,7 @@ LDFLAGS   = -g $(MACHDEP) $(RPXSPECS) -Wl,-Map,$(notdir $*.map)
 # coreinit / gx2 / proc_ui glue, -lwhb provides the Aroma entry point.
 #---------------------------------------------------------------------------------
 LIBS := -lSDL2_mixer -lSDL2 -lmpg123 -lcurl -lmbedtls -lmbedx509 -lmbedcrypto \
-        -ljansson -lwhb -lwut -lm
-
+        -ljansson -lwut -lm
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add
 # additional rules for different file extensions
