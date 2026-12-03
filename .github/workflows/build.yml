@@ -1,0 +1,89 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wuhb:
+    name: Build UTunes.wuhb
+    runs-on: ubuntu-latest
+    # devkitPro's official image already ships devkitPPC, wut, the Wii U
+    # portlibs (SDL2, SDL2_mixer, mpg123, curl, mbedTLS, jansson) and wut-tools.
+    # Never run dkp-pacman here: devkitPro rejects GitHub Actions IP ranges with
+    # 403 Forbidden, and nothing needs to be installed anyway.
+    container:
+      image: devkitpro/devkitppc:latest
+      options: --user root
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITPPC: /opt/devkitpro/devkitPPC
+
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+
+      - name: Show toolchain versions
+        run: |
+          echo "DEVKITPRO=${DEVKITPRO}"
+          ${DEVKITPPC}/bin/powerpc-eabi-g++ --version | head -n 1
+          ls ${DEVKITPRO}/wut/lib | head -n 5
+          ls ${DEVKITPRO}/portlibs/wiiu/lib | grep -E "SDL2|mpg123|curl|mbed|jansson" || true
+
+      - name: Provide Mozilla CA bundle in romfs
+        run: |
+          set -euo pipefail
+          mkdir -p romfs
+          if [ -s romfs/ca-bundle.crt ] && grep -q "BEGIN CERTIFICATE" romfs/ca-bundle.crt; then
+            echo "Using the ca-bundle.crt committed to the repository."
+          else
+            echo "Fetching Mozilla's root store ..."
+            if command -v curl >/dev/null 2>&1; then
+              curl -fsSL --retry 3 --retry-delay 2 https://curl.se/ca/cacert.pem -o romfs/ca-bundle.crt
+            else
+              wget -q -O romfs/ca-bundle.crt https://curl.se/ca/cacert.pem
+            fi
+            grep -q "BEGIN CERTIFICATE" romfs/ca-bundle.crt
+            echo "Fetched $(grep -c 'BEGIN CERTIFICATE' romfs/ca-bundle.crt) certificates."
+          fi
+
+      - name: Build
+        run: make -j"$(nproc)"
+
+      - name: Verify bundle
+        run: |
+          set -euo pipefail
+          test -f UTunes.wuhb
+          test -f UTunes.rpx
+          ls -lh UTunes.wuhb UTunes.rpx
+          # the CA bundle must be inside the bundle's content partition
+          test -s romfs/ca-bundle.crt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UTunes-wuhb
+          path: |
+            UTunes.wuhb
+            UTunes.rpx
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach bundle to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            UTunes.wuhb
+          generate_release_notes: true
