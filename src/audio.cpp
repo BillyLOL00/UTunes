@@ -345,7 +345,7 @@ void Audio::stop()
       std::lock_guard<std::mutex> lock(impl_->streamMutex);
       if (impl_->stream)
       {
-         SDL_ClearAudioStream(impl_->stream);
+         SDL_AudioStreamClear(impl_->stream);
          SDL_FreeAudioStream(impl_->stream);
          impl_->stream = nullptr;
       }
@@ -649,6 +649,13 @@ void Audio::setError(const std::string &msg)
 
 std::string Audio::formatsAvailable()
 {
-   const char *decoders = mpg123_supported_decoders();
-   return decoders ? std::string(decoders) : std::string("no decoders");
+    std::string out;
+    const char **decoders = mpg123_supported_decoders();
+    if (decoders) {
+        for (int i = 0; decoders[i] != nullptr; ++i) {
+            if (!out.empty()) out += ", ";
+            out += decoders[i];
+        }
+    }
+    return out;
 }
