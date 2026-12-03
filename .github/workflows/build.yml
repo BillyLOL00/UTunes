@@ -42,6 +42,7 @@ jobs:
           ls ${DEVKITPRO}/portlibs/wiiu/lib | grep -E "SDL2|mpg123|curl|mbed|jansson" || true
 
       - name: Provide Mozilla CA bundle in romfs
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p romfs
@@ -62,6 +63,7 @@ jobs:
         run: make -j"$(nproc)"
 
       - name: Verify bundle
+        shell: bash
         run: |
           set -euo pipefail
           test -f UTunes.wuhb
