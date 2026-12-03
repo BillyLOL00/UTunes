@@ -1,0 +1,13 @@
+# build products
+build/
+*.elf
+*.rpx
+*.wuhb
+*.lst
+*.map
+
+# fetched at build time (see `make ca-bundle` and the CI workflow)
+romfs/ca-bundle.crt
+
+.DS_Store
+Thumbs.db
