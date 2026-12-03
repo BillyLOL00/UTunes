@@ -70,8 +70,9 @@ LDFLAGS   = -g $(MACHDEP) $(RPXSPECS) -Wl,-Map,$(notdir $*.map)
 # Link order matters: dependants first, dependencies last. -lwut pulls in the
 # coreinit / gx2 / proc_ui glue, -lwhb provides the Aroma entry point.
 #---------------------------------------------------------------------------------
-LIBS := -lSDL2_mixer -lSDL2 -lmpg123 -lcurl -lmbedtls -lmbedx509 -lmbedcrypto \
-        -ljansson -lwut -lm
+LIBS := -lSDL2_mixer -lmodplug -lSDL2 -lmpg123 \
+        -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lbrotlidec -lbrotlicommon -lz \
+        -ljansson -lwut -latomic -lm
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add
 # additional rules for different file extensions
